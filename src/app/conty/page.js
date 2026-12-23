@@ -118,19 +118,38 @@ export default function ContyPage() {
             <button onClick={() => setSelected(null)} className="text-blue-600 text-sm mb-4">← 목록으로</button>
             <h2 className="font-bold mb-4">{selected.week_key}</h2>
 
-            {/* 곡 목록 (위) */}
+            {/* 곡 목록 */}
             <div className="text-sm font-medium mb-2">곡 목록</div>
             {songs.map((song, i) => (
-              <div key={i} className="bg-white p-4 rounded-xl shadow mb-3 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-gray-400">{i + 1}</span>
-                  {isAdmin && <button onClick={() => removeSong(i)} className="text-xs text-red-500">삭제</button>}
+              <div key={i} className="bg-white p-4 rounded-xl shadow mb-3">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <div className="font-medium">{song.title || '(제목 없음)'}</div>
+                    <div className="text-sm text-gray-600">{song.key || '-'}</div>
+                  </div>
+                  {isAdmin && (
+                    <div className="flex gap-2 text-xs">
+                      <button onClick={() => {
+                        const newTitle = prompt('곡 제목', song.title)
+                        if (newTitle !== null) updateSong(i, 'title', newTitle)
+                        const newKey = prompt('키', song.key)
+                        if (newKey !== null) updateSong(i, 'key', newKey)
+                        const newYt = prompt('유튜브 링크', song.youtube)
+                        if (newYt !== null) updateSong(i, 'youtube', newYt)
+                        const newSheet = prompt('악보 링크', song.sheet)
+                        if (newSheet !== null) updateSong(i, 'sheet', newSheet)
+                        const newAudio = prompt('음원 링크', song.audio)
+                        if (newAudio !== null) updateSong(i, 'audio', newAudio)
+                      }} className="text-blue-600">수정</button>
+                      <button onClick={() => removeSong(i)} className="text-red-500">삭제</button>
+                    </div>
+                  )}
                 </div>
-                <input placeholder="곡 제목" value={song.title} onChange={e => updateSong(i, 'title', e.target.value)} className="w-full px-3 py-2 border rounded-lg text-sm" disabled={!isAdmin} />
-                <input placeholder="키" value={song.key} onChange={e => updateSong(i, 'key', e.target.value)} className="w-full px-3 py-2 border rounded-lg text-sm" disabled={!isAdmin} />
-                <input placeholder="유튜브 링크" value={song.youtube} onChange={e => updateSong(i, 'youtube', e.target.value)} className="w-full px-3 py-1.5 border rounded text-xs" disabled={!isAdmin} />
-                <input placeholder="악보 링크" value={song.sheet} onChange={e => updateSong(i, 'sheet', e.target.value)} className="w-full px-3 py-1.5 border rounded text-xs" disabled={!isAdmin} />
-                <input placeholder="음원 링크" value={song.audio} onChange={e => updateSong(i, 'audio', e.target.value)} className="w-full px-3 py-1.5 border rounded text-xs" disabled={!isAdmin} />
+                <div className="flex flex-wrap gap-2 text-xs mt-3">
+                  {song.youtube && <a href={song.youtube} target="_blank" className="bg-red-50 text-red-600 px-3 py-1 rounded-full">▶ 유튜브</a>}
+                  {song.sheet && <a href={song.sheet} target="_blank" className="bg-blue-50 text-blue-600 px-3 py-1 rounded-full">📄 악보</a>}
+                  {song.audio && <a href={song.audio} target="_blank" className="bg-green-50 text-green-600 px-3 py-1 rounded-full">🎵 음원</a>}
+                </div>
               </div>
             ))}
 
