@@ -1,3 +1,5 @@
+import './globals.css'
+
 export const metadata = {
   title: '찬양팀',
   description: '찬양팀 관리 앱',
