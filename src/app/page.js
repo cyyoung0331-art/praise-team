@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 
+const ADMIN_EMAILS = ['cyyoung0331@gmail.com', 'dongwon1011@gmail.com']
+
 export default function Home() {
   const [user, setUser] = useState(null)
   const [isAdmin, setIsAdmin] = useState(false)
@@ -13,7 +15,7 @@ export default function Home() {
     async function getUser() {
       const { data: { user } } = await supabase.auth.getUser()
       setUser(user)
-      setIsAdmin(!!user)
+      setIsAdmin(ADMIN_EMAILS.includes(user?.email))
     }
     getUser()
   }, [])
@@ -34,7 +36,11 @@ export default function Home() {
           {user ? (
             <div>
               <p className="text-gray-600">로그인: {user.email}</p>
-              <p className="text-green-600 mt-1 font-medium">관리자로 로그인됨</p>
+              {isAdmin ? (
+                <p className="text-green-600 mt-1 font-medium">관리자로 로그인됨</p>
+              ) : (
+                <p className="text-gray-500 mt-1">일반 사용자</p>
+              )}
             </div>
           ) : (
             <Link href="/login" className="text-blue-600">관리자 로그인</Link>

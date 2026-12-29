@@ -5,22 +5,27 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 
 const PARTS = ['인도자', '보컬', '기타', '드럼', '베이스', '키보드', '세컨 건반', 'ETC']
+const ADMIN_EMAILS = ['cyyoung0331@gmail.com', 'dongwon1011@gmail.com']
 
 export default function ContyPage() {
   const [conties, setConties] = useState([])
+  const [songList, setSongList] = useState([])
   const [loading, setLoading] = useState(true)
   const [isAdmin, setIsAdmin] = useState(false)
   const [selected, setSelected] = useState(null)
   const [parts, setParts] = useState({})
   const [songs, setSongs] = useState([])
+  const [showSongPicker, setShowSongPicker] = useState(false)
   const supabase = createClient()
 
   useEffect(() => {
     async function init() {
       const { data: { user } } = await supabase.auth.getUser()
-      setIsAdmin(!!user)
+      setIsAdmin(ADMIN_EMAILS.includes(user?.email))
       const { data } = await supabase.from('conties').select('*').order('week_key', { ascending: false })
       setConties(data || [])
+      const { data: songsData } = await supabase.from('songs').select('*').order('title')
+      setSongList(songsData || [])
       setLoading(false)
     }
     init()
@@ -60,8 +65,20 @@ export default function ContyPage() {
     alert('저장됐어요')
   }
 
-  function addSong() {
+  function addSongFromList(song) {
+    setSongs([...songs, { 
+      title: song.title, 
+      key: song.key || '', 
+      youtube: song.youtube || '', 
+      sheet: song.sheet || '', 
+      audio: song.audio || '' 
+    }])
+    setShowSongPicker(false)
+  }
+
+  function addNewSong() {
     setSongs([...songs, { title: '', key: '', youtube: '', sheet: '', audio: '' }])
+    setShowSongPicker(false)
   }
 
   function updateSong(i, field, value) {
@@ -128,21 +145,7 @@ export default function ContyPage() {
                     <div className="text-sm text-gray-600">{song.key || '-'}</div>
                   </div>
                   {isAdmin && (
-                    <div className="flex gap-2 text-xs">
-                      <button onClick={() => {
-                        const newTitle = prompt('곡 제목', song.title)
-                        if (newTitle !== null) updateSong(i, 'title', newTitle)
-                        const newKey = prompt('키', song.key)
-                        if (newKey !== null) updateSong(i, 'key', newKey)
-                        const newYt = prompt('유튜브 링크', song.youtube)
-                        if (newYt !== null) updateSong(i, 'youtube', newYt)
-                        const newSheet = prompt('악보 링크', song.sheet)
-                        if (newSheet !== null) updateSong(i, 'sheet', newSheet)
-                        const newAudio = prompt('음원 링크', song.audio)
-                        if (newAudio !== null) updateSong(i, 'audio', newAudio)
-                      }} className="text-blue-600">수정</button>
-                      <button onClick={() => removeSong(i)} className="text-red-500">삭제</button>
-                    </div>
+                    <button onClick={() => removeSong(i)} className="text-xs text-red-500">삭제</button>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs mt-3">
@@ -154,12 +157,26 @@ export default function ContyPage() {
             ))}
 
             {isAdmin && (
-              <button onClick={addSong} className="w-full py-2 border border-dashed border-gray-300 rounded-xl text-sm text-gray-600 mb-6">
-                + 곡 추가
-              </button>
+              <div className="mb-6">
+                <button onClick={() => setShowSongPicker(!showSongPicker)} className="w-full py-2 border border-dashed border-gray-300 rounded-xl text-sm text-gray-600">
+                  + 곡 추가
+                </button>
+                {showSongPicker && (
+                  <div className="mt-2 bg-white p-3 rounded-xl shadow max-h-60 overflow-y-auto">
+                    <button onClick={addNewSong} className="w-full text-left text-sm py-2 px-2 hover:bg-gray-50 rounded text-blue-600">
+                      + 새로 입력하기
+                    </button>
+                    {songList.map(s => (
+                      <button key={s.id} onClick={() => addSongFromList(s)} className="w-full text-left text-sm py-2 px-2 hover:bg-gray-50 rounded">
+                        {s.title} <span className="text-gray-400 text-xs">{s.key}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
 
-            {/* 파트별 담당 (아래) */}
+            {/* 파트별 담당 */}
             <div className="bg-white p-4 rounded-xl shadow mb-4">
               <div className="text-sm font-medium mb-3">파트별 담당</div>
               {PARTS.map(part => (
